@@ -33,12 +33,13 @@ dl{margin:0 0 18px;border-top:2px solid var(--ink)}dl div{display:grid;grid-temp
 .ph{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.ph label{position:relative;aspect-ratio:4/3;border:1.5px dashed var(--sub);border-radius:12px;display:grid;place-content:center;text-align:center;overflow:hidden;cursor:pointer;background:var(--field)}.ph label.has{border-style:solid;border-color:var(--line)}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph b{position:relative}.ph .has b{position:absolute;left:8px;bottom:8px;background:#14181cdd;color:#fff;font-size:13px;padding:2px 9px;border-radius:6px}.ph input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .stack>*{width:100%;margin-bottom:10px}
 #pv{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}#pv .bar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;gap:10px;justify-content:space-between;align-items:center;z-index:1}#pages{padding:18px;max-width:1100px;margin:auto}.sh{margin-bottom:10px}#pages section{margin-bottom:28px}#pages img{width:100%;border:1px solid var(--line);margin-bottom:16px;background:#fff;display:block}
-#ex{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:24px;z-index:8}#ex>div{background:var(--bg);border-radius:16px;padding:24px 20px 20px;width:100%;max-width:340px;text-align:center}#ex h2{margin:4px 0 20px}
+#ex{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:24px;z-index:8}#end{position:fixed;inset:0;z-index:60;background:var(--bg,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center}#end[hidden]{display:none}#end button{margin-top:14px;padding:0 28px}#endv{position:absolute;bottom:24px;font-size:13px}#ex>div{background:var(--bg);border-radius:16px;padding:24px 20px 20px;width:100%;max-width:340px;text-align:center}#ex h2{margin:4px 0 20px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:90vw;width:max-content;z-index:9}
 </style></head><body>
 <header><div class="in"><button id="back" class="arr" aria-label="뒤로가기" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><div><h1 id="ttl">차량운행 통합시스템</h1><p id="stl"></p></div></div></header>
 <main id="app"><p class="sub" id="load">불러오는 중입니다.</p></main>
 <dialog id="pv" aria-label="출력본 미리보기"><div class="bar"><button id="pvx" class="arr" aria-label="뒤로가기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><b style="flex:1;font-size:18px">출력본 미리보기</b></div><div id="pages"></div></dialog>
+<div id="end" hidden><h2>종료했습니다</h2><p class="sub">홈 버튼이나 뒤로가기로 나가시면 됩니다.</p><button id="endb">다시 열기</button><p id="endv" class="sub"></p></div>
 <p id="ver" class="sub" style="text-align:center;padding:0 0 24px;font-size:13px"></p>
 <div id="ex" role="alertdialog" aria-modal="true" aria-labelledby="ext" hidden><div><h2 id="ext">앱을 종료할까요?</h2><div class="two"><button id="exn">취소</button><button id="exy" class="main">종료</button></div></div></div>
 <div id="toast" role="status" hidden></div>
@@ -176,11 +177,13 @@ function goBack(){if($('pv').open)return $('pv').close();if(!$('ex').hidden)retu
  if(view.at==='pin'&&TEAM.length){view.at='list';return draw()}exit(true)}
 let watch=null;const N=12,CW='CloseWatcher'in window;
 // 새 브라우저는 CloseWatcher로 뒤로가기를 받는다(방문 기록이 쌓이지 않아 종료 버튼으로 앱을 닫을 수 있다). 없으면 방문 기록을 쌓아 대신한다
-function guard(){if(CW){if(watch)return;try{const w=watch=new CloseWatcher;w.onclose=()=>{if(watch===w)watch=null;goBack();guard()}}catch(e){watch=null}}else for(let d=history.state?.d||0;d<N;)history.pushState({d:++d},'')}
-if(!CW)addEventListener('popstate',goBack);
+let ended=false;function guard(){if(ended)return;if(CW){if(watch)return;try{const w=watch=new CloseWatcher;w.onclose=()=>{if(watch===w)watch=null;goBack();guard()}}catch(e){watch=null}}else for(let d=history.state?.d||0;d<N;)history.pushState({d:++d},'')}
+if(!CW)addEventListener('popstate',()=>{if(!ended)goBack()});
 guard();document.addEventListener('click',guard,true);
 $('exn').onclick=()=>exit(false);
-$('exy').onclick=()=>{window.close();setTimeout(()=>{if(document.visibilityState==='hidden')return;exit(false);toast('이 휴대폰에서는 자동으로 닫히지 않습니다. 홈 버튼으로 나가 주세요')},700)};
+// 닫기를 막는 휴대폰에서는 종료 화면으로 바꾸고 뒤로가기 막음을 푼다. 다시 들어오면 앱을 새로 연다
+$('exy').onclick=()=>{window.close();setTimeout(()=>{if(document.visibilityState==='hidden')return;ended=true;exit(false);if(watch){watch.destroy();watch=null}$('endv').textContent=`버전 ${VER} (${CW?'A':'B'}${history.length}${matchMedia('(display-mode: standalone)').matches?'S':'T'})`;$('end').hidden=false;$('endb').focus();const d=history.state?.d||0;if(!CW&&d)history.go(-d)},400)};
+$('endb').onclick=()=>location.reload();
 $('back').onclick=goBack;
 $('app').addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(view.edit&&a==='tab')return toast('수정사항을 저장하거나 취소해 주세요');
@@ -197,9 +200,9 @@ async function enter(f){const b=f.querySelector('button'),err=t=>{$('lerr').text
  try{if(f.id==='lf'){const r=await api('login',$('ln').value,$('lp').value);keepTok(r.token);if(r.temp){view.at='pin';return draw()}}else{const r=await api('setPin',$('p1').value);keepTok(r.token);toast('비밀번호를 정했습니다')}home()}catch(e){if($('lerr')){err(e.message);b.disabled=false;b.textContent=f.id==='lf'?'들어가기':'정하기'}}}
 try{token=localStorage.getItem('car_token')||''}catch(e){}if(token)home();else{view.at='login';draw()}
 // 앱을 다시 열 때 새 버전이 있으면 바꾼다. 입력 중인 내용을 잃지 않도록 팀원리스트에서만 새로 연다
-let stale=false;const VER='1.3',renew=()=>{if(stale&&view.at==='list'&&!$('pv').open)location.reload()};$('ver').textContent='버전 '+VER;
+let stale=false;const VER='1.4',renew=()=>{if(stale&&view.at==='list'&&!$('pv').open)location.reload()};$('ver').textContent='버전 '+VER;
 async function check(){try{const t=await(await fetch('./',{cache:'no-store'})).text(),m=t.match(/VER='([\d.]+)'/);stale=!!m&&m[1]!==VER;renew()}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ended?location.reload():check()});
 $('app').addEventListener('click',()=>setTimeout(renew,50));$('back').addEventListener('click',()=>setTimeout(renew,50));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
