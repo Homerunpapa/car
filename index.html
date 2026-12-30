@@ -33,11 +33,13 @@ dl{margin:0 0 18px;border-top:2px solid var(--ink)}dl div{display:grid;grid-temp
 .ph{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.ph label{position:relative;aspect-ratio:4/3;border:1.5px dashed var(--sub);border-radius:12px;display:grid;place-content:center;text-align:center;overflow:hidden;cursor:pointer;background:var(--field)}.ph label.has{border-style:solid;border-color:var(--line)}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph b{position:relative}.ph .has b{position:absolute;left:8px;bottom:8px;background:#14181cdd;color:#fff;font-size:13px;padding:2px 9px;border-radius:6px}.ph input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
 .stack>*{width:100%;margin-bottom:10px}
 #pv{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}#pv .bar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;gap:10px;justify-content:space-between;align-items:center;z-index:1}#pages{padding:18px;max-width:1100px;margin:auto}.sh{margin-bottom:10px}#pages section{margin-bottom:28px}#pages img{width:100%;border:1px solid var(--line);margin-bottom:16px;background:#fff;display:block}
+#ex{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:24px;z-index:8}#ex>div{background:var(--bg);border-radius:16px;padding:24px 20px 20px;width:100%;max-width:340px;text-align:center}#ex p{margin:6px 0 20px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:90vw;width:max-content;z-index:9}
 </style></head><body>
 <header><div class="in"><button id="back" aria-label="팀원리스트로" hidden>‹</button><div><h1 id="ttl">차량운행 통합시스템</h1><p id="stl"></p></div></div></header>
 <main id="app"><p class="sub" id="load">불러오는 중입니다.</p></main>
 <dialog id="pv" aria-label="출력본 미리보기"><div class="bar"><b>출력본 미리보기</b><button id="pvx">닫기</button></div><div id="pages"></div></dialog>
+<div id="ex" role="alertdialog" aria-modal="true" aria-labelledby="ext" hidden><div><h2 id="ext">앱을 종료할까요?</h2><p class="sub">뒤로가기를 한 번 더 눌러도 종료됩니다.</p><div class="two"><button id="exn">취소</button><button id="exy" class="main">종료</button></div></div></div>
 <div id="toast" role="status" hidden></div>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>n==null||n===''?'':Number(n).toLocaleString('ko-KR');
@@ -69,7 +71,7 @@ async function api(fn,...args){const c=new AbortController,t=setTimeout(()=>c.ab
 async function save(ym,patch,msg){if(busy){toast('저장하는 중입니다. 잠시만 기다려 주세요');return false}busy=true;toast('저장하는 중입니다');const id=CAR.id;
  try{const d=patch.days&&Object.keys(patch.days)[0];d?await api('saveDay',id,ym+'-'+d,patch.days[d]):await api('saveClose',id,ym,patch.close);if(id===CAR.id){const m=months[ym]??={};if(d){(m.days??={})[d]=patch.days[d];CAR.last=[CAR.last,ym+'-'+d].sort().at(-1)}else m.close={...m.close,...patch.close};if(!d&&!view.edit&&Date.now()>=quiet)draw()}toast(msg);return true}
  catch(e){toast(e.message);return false}finally{busy=false}}
-async function openCar(id){CAR=TEAM.find(t=>t.id===id);if(!CAR.plate)return toast('차량번호를 등록한 뒤 쓸 수 있습니다');view={at:'car',tab:'log',date:today(),cal:false,edit:null,wait:true};months={};draw();try{const m=await api('car',id);if(CAR.id!==id)return;months=m;view.wait=false;draw()}catch(e){if(view.at==='car'){view.at='list';draw()}toast(e.message)}}
+async function openCar(id){CAR=TEAM.find(t=>t.id===id);if(!CAR.plate)return toast('차량번호를 등록한 뒤 쓸 수 있습니다');view={at:'car',tab:'log',date:today(),cal:false,edit:null,wait:true};months={};if(step()<2)push(2);draw();try{const m=await api('car',id);if(CAR.id!==id)return;months=m;view.wait=false;draw()}catch(e){if(view.at==='car'&&CAR.id===id){view.at='list';draw();if(step()>1)history.back()}toast(e.message)}}
 async function home(){view.at='load';draw();try{const h=await api('home');ME=h.me;TEAM=h.team;view.at='list';draw()}catch(e){if(e.code==='pin'){view.at='pin';return draw()}if(token){$('app').innerHTML='<p style="margin-bottom:14px">'+esc(e.message)+'</p><button class="main" data-a="again">다시 연결</button>'}}}
 const pic=async id=>PIC[id]??='data:image/jpeg;base64,'+await api('getPhoto',id);
 const pics=()=>document.querySelectorAll('img[data-p]').forEach(async i=>{try{i.src=await pic(i.dataset.p);i.hidden=false}catch(e){toast('사진을 불러오지 못했습니다')}});
@@ -166,7 +168,18 @@ async function give(name,blob){const f=new File([blob],name,{type:blob.type||'ap
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 $('pvx').onclick=()=>$('pv').close();
 $('pages').onclick=async ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const f=pdf[b.dataset.i],k=b.dataset.k;b.disabled=true;let made=false;try{let data=f.pdf;if(k==='xlsx'){b.textContent='만드는 중';data=new Blob([await(await f.book()).xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}made=true;await give(f.name+'.'+k,data);b.textContent='저장했습니다'}catch(e){b.textContent=k==='pdf'?'PDF 저장':'엑셀 저장';$('pv').close();toast(!made?'엑셀 파일을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요':e.code==='declined'?'저장을 취소했습니다':'저장하지 못했습니다. 다시 시도해 주세요')}finally{b.disabled=false}};
-$('back').onclick=()=>{if(view.edit)return toast('수정사항을 저장하거나 취소해 주세요');view.at='list';draw()};
+/* 뒤로가기: 기록 단계 0=맨 끝, 1=첫 화면, 2=개인 화면. 0에 닿으면 종료 확인 창을 띄운다 */
+const step=()=>history.state?.d||0,push=d=>history.pushState({d},''),exit=on=>{$('ex').hidden=!on;if(on)$('exn').focus()};
+if(!history.state)history.replaceState({d:0},'');if(!step())push(1);
+document.addEventListener('click',e=>{if(!step()&&!e.target.closest('#ex'))push(1)},true);
+addEventListener('popstate',()=>{const d=step(),stay=()=>push(2);
+ if($('pv').open){$('pv').close();return stay()}
+ if(view.at==='car'){if(d>1)return;if(view.edit){toast('수정사항을 저장하거나 취소해 주세요');return stay()}if(view.cal&&view.tab==='log'){view.cal=false;draw();return stay()}view.at='list';draw();if(!d)push(1);return}
+ if(view.at==='pin'&&TEAM.length){view.at='list';draw();if(!d)push(1);return}
+ if(d)return history.back();exit(true)});
+$('exn').onclick=()=>{exit(false);push(1)};
+$('exy').onclick=()=>{exit(false);window.close();setTimeout(()=>toast('뒤로가기를 한 번 더 누르면 종료됩니다'),300)};
+$('back').onclick=()=>{if(view.edit)return toast('수정사항을 저장하거나 취소해 주세요');view.cal=false;history.back()};
 $('app').addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
  if(view.edit&&a==='tab')return toast('수정사항을 저장하거나 취소해 주세요');
  if(a==='again')return home();if(a==='out'){api('logout').catch(()=>{});keepTok('');view.at='login';return draw()}if(a==='pin'){view.at='pin';return draw()}if(a==='pdf')return preview(v);if(a==='work'){$('work').value=v;return}
