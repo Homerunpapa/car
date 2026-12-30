@@ -39,6 +39,7 @@ dl{margin:0 0 18px;border-top:2px solid var(--ink)}dl div{display:grid;grid-temp
 <header><div class="in"><button id="back" class="arr" aria-label="뒤로가기" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><div><h1 id="ttl">차량운행 통합시스템</h1><p id="stl"></p></div></div></header>
 <main id="app"><p class="sub" id="load">불러오는 중입니다.</p></main>
 <dialog id="pv" aria-label="출력본 미리보기"><div class="bar"><button id="pvx" class="arr" aria-label="뒤로가기"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><b style="flex:1;font-size:18px">출력본 미리보기</b></div><div id="pages"></div></dialog>
+<p id="ver" class="sub" style="text-align:center;padding:0 0 24px;font-size:13px"></p>
 <div id="ex" role="alertdialog" aria-modal="true" aria-labelledby="ext" hidden><div><h2 id="ext">앱을 종료할까요?</h2><div class="two"><button id="exn">취소</button><button id="exy" class="main">종료</button></div></div></div>
 <div id="toast" role="status" hidden></div>
 <script>{
@@ -195,5 +196,10 @@ $('app').addEventListener('change',e=>{const k=e.target.dataset.ph;if(k&&e.targe
 async function enter(f){const b=f.querySelector('button'),err=t=>{$('lerr').textContent=t;$('lerr').hidden=false};if(f.id==='pf'&&$('p1').value!==$('p2').value)return err('두 번호가 서로 다릅니다.');b.disabled=true;b.textContent='확인하는 중';
  try{if(f.id==='lf'){const r=await api('login',$('ln').value,$('lp').value);keepTok(r.token);if(r.temp){view.at='pin';return draw()}}else{const r=await api('setPin',$('p1').value);keepTok(r.token);toast('비밀번호를 정했습니다')}home()}catch(e){if($('lerr')){err(e.message);b.disabled=false;b.textContent=f.id==='lf'?'들어가기':'정하기'}}}
 try{token=localStorage.getItem('car_token')||''}catch(e){}if(token)home();else{view.at='login';draw()}
+// 앱을 다시 열 때 새 버전이 있으면 바꾼다. 입력 중인 내용을 잃지 않도록 팀원리스트에서만 새로 연다
+let stale=false;const VER='1.3',renew=()=>{if(stale&&view.at==='list'&&!$('pv').open)location.reload()};$('ver').textContent='버전 '+VER;
+async function check(){try{const t=await(await fetch('./',{cache:'no-store'})).text(),m=t.match(/VER='([\d.]+)'/);stale=!!m&&m[1]!==VER;renew()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check()});
+$('app').addEventListener('click',()=>setTimeout(renew,50));$('back').addEventListener('click',()=>setTimeout(renew,50));
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
