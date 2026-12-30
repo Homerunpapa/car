@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>차량운행 통합시스템</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#114b7f"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="차량운행">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111417);--ink:light-dark(#14181c,#eef1f3);--sub:light-dark(#5b646d,#a3adb6);--line:light-dark(#dde2e6,#2d343a);--field:light-dark(#f1f4f6,#1c2126);--main:light-dark(#114b7f,#1b5e9c);--link:light-dark(#114b7f,#8dc1f0);--warn:light-dark(#b23c12,#ff9b73);--warnbg:light-dark(#fdeee7,#3a2118);--sat:light-dark(#1d62b5,#86b8f5);--sun:light-dark(#c02b2b,#ff8f8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--link);outline-offset:2px}
+button.main{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}button:disabled{opacity:.55;cursor:default}
+main,.in{max-width:560px;margin:auto;padding:0 18px}h1,h2,p{margin:0}[hidden]{display:none!important}
+.sub{color:var(--sub);font-size:14px}.warn{color:var(--warn)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--main);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 20px}#pv .bar{padding-top:calc(10px + env(safe-area-inset-top))!important}.foot{display:flex;gap:10px;margin-top:20px}.foot button{flex:1;font-size:14px;color:var(--sub)}header h1{font-size:25px;line-height:1.25;font-weight:700}header p{font-size:14px;opacity:.88}
+header .in{display:flex;align-items:center;gap:10px}#back{background:none;border:0;color:#fff;width:44px;padding:0;margin-left:-12px;font-size:26px}
+main{padding-block:22px 48px}
+h2{font-size:18px;margin-bottom:10px}
+.mem{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:66px;margin-bottom:10px;padding:8px 16px}.mem b{font-size:17px}.mem small{font-size:13px;text-align:right}.mem.off{background:var(--field);color:var(--sub)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--field);border-radius:12px;padding:4px;margin-bottom:16px}.tabs button{border:0;background:none;color:var(--sub)}.tabs [aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.nav{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin-bottom:12px}.nav button{padding:0;font-size:22px}.nav .mid{font-size:18px;font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;text-align:center}.cal span{font-size:13px;color:var(--sub)}.cal button{padding:0;min-height:46px;border-color:transparent;background:var(--field);line-height:1.1;font-size:15px}.cal .rec{background:light-dark(#c9e0f5,#234a6e);font-weight:700}.cal .on{background:var(--main);color:#fff}.cal .sat{color:var(--sat)}.cal .sun{color:var(--sun)}.cal .on *{color:#fff}
+.note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+dl{margin:0 0 18px;border-top:2px solid var(--ink)}dl div{display:grid;grid-template-columns:7.2em 1fr;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}dt{color:var(--sub);font-size:15px}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .main:only-child{grid-column:1/-1}
+.f{display:block;margin-bottom:14px}.f>span,.f>label{display:block;font-size:14px;color:var(--sub);margin-bottom:4px}.f input:not([type=checkbox]){width:100%;height:48px;border:1px solid var(--line);border-radius:10px;background:var(--field);padding:0 12px}
+.f .ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px;min-height:44px}.ck input{width:20px;height:20px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{min-height:44px;font-size:14px;padding:0 12px}
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}.ph label{position:relative;aspect-ratio:4/3;border:1.5px dashed var(--sub);border-radius:12px;display:grid;place-content:center;text-align:center;overflow:hidden;cursor:pointer;background:var(--field)}.ph label.has{border-style:solid;border-color:var(--line)}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph b{position:relative}.ph .has b{position:absolute;left:8px;bottom:8px;background:#14181cdd;color:#fff;font-size:13px;padding:2px 9px;border-radius:6px}.ph input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.stack>*{width:100%;margin-bottom:10px}
+#pv{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--bg);color:var(--ink)}#pv .bar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 18px;display:flex;gap:10px;justify-content:space-between;align-items:center;z-index:1}#pages{padding:18px;max-width:1100px;margin:auto}.sh{margin-bottom:10px}#pages section{margin-bottom:28px}#pages img{width:100%;border:1px solid var(--line);margin-bottom:16px;background:#fff;display:block}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;max-width:90vw;width:max-content;z-index:9}
+</style></head><body>
+<header><div class="in"><button id="back" aria-label="팀원리스트로" hidden>‹</button><div><h1 id="ttl">차량운행 통합시스템</h1><p id="stl"></p></div></div></header>
+<main id="app"><p class="sub" id="load">불러오는 중입니다.</p></main>
+<dialog id="pv" aria-label="출력본 미리보기"><div class="bar"><b>출력본 미리보기</b><button id="pvx">닫기</button></div><div id="pages"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=n=>n==null||n===''?'':Number(n).toLocaleString('ko-KR');
+const API='https://script.google.com/macros/s/AKfycbzT9-ClunuIXd1rzQ32g_wEszTzDaAJpJAcNnwBW-WcaStU-0m9qa1LKvZCPjuEYapmjQ/exec';
+let CAR={},ME={},TEAM=[],token='';
+// 출력 양식에서 주말 외에 색을 넣는 날. r=공휴일(빨강), b=파랑
+const HOL={'2026-01-01':'r','2026-02-16':'r','2026-02-17':'r','2026-02-18':'r','2026-03-02':'r','2026-05-05':'r','2026-05-25':'r','2026-08-17':'r','2026-09-23':'b','2026-09-24':'r','2026-09-25':'r','2026-10-05':'r','2026-10-09':'r','2026-12-25':'r','2027-01-01':'r'};
+const MIN='2026-11-01',WORKS=['출근 / 퇴근','지점방문','기타방문','지점방문 / 기타방문'],PH=[['front','전면'],['rear','후면'],['side1','측면 1'],['side2','측면 2']],DOW='일월화수목금토';
+const p2=n=>String(n).padStart(2,'0'),ds=(y,m,d)=>`${y}-${p2(m)}-${p2(d)}`,iso=d=>ds(d.getFullYear(),d.getMonth()+1,d.getDate()),today=()=>iso(new Date());
+const parts=s=>s.split('-').map(Number),dow=s=>{const[y,m,d]=parts(s);return new Date(y,m-1,d).getDay()},len=ym=>{const[y,m]=parts(ym);return new Date(y,m,0).getDate()},shift=(s,n)=>{const[y,m,d]=parts(s);return iso(new Date(y,m-1,d+n))};
+const kind=s=>HOL[s]||(dow(s)===0?'r':dow(s)===6?'b':'');
+let months={},view={at:'load',tab:'log',date:today(),cal:false,edit:null},pdf=null,busy=false,tm,quiet=0;const PIC={},can=()=>ME.lead||ME.id===CAR.id,tail=()=>CAR.plate.slice(-4)||CAR.name;
+const doc=ym=>months[ym]||{},rec=s=>doc(s.slice(0,7)).days?.[s.slice(8)],has=r=>r&&(r.time||r.work||r.before!=null||r.after!=null);
+// 비고에 섞인 주유량(예: 강동구 / 46L)을 주유량 칸으로 나누고, 출력할 때는 원본 양식대로 비고에 다시 붙인다
+const LT=/(\d+(?:\.\d+)?)\s*L(?![a-z])/i,norm=r=>{const q=r.liter==null&&LT.exec(r.note||'');return q?{...r,liter:+q[1],note:r.note.replace(q[0],'').split('/').map(t=>t.trim()).filter(Boolean).join(' / ')}:{...r}};
+const noteOut=r=>[r.note,r.liter!=null&&r.liter+'L'].filter(Boolean).join(' / ');
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,4000)};
+const prevKm=s=>{const all=Object.keys(months).sort().reverse();for(const ym of all){if(ym>s.slice(0,7))continue;for(let d=len(ym);d;d--){const k=ym+'-'+p2(d);if(k<s&&rec(k)?.after!=null)return rec(k).after}}return null};
+const issues=s=>{const r=rec(s),o=[];if(!has(r)){if(!kind(s)&&s<today())o.push('기록이 없습니다');return o}
+ if(r.time==='미운행')return o;const p=prevKm(s);
+ if(!r.time)o.push('운행시간이 비어 있습니다');if(!r.work)o.push('수행업무가 비어 있습니다');
+ if(r.before==null||r.after==null)o.push('계기판 km가 비어 있습니다');else if(r.after<r.before)o.push('운행 후 km가 운행 전보다 작습니다');
+ if(p!=null&&r.before!=null&&p!==r.before)o.push(`이전 도착 ${num(p)} km와 운행 전 km가 다릅니다`);
+ if(!r.fuel!==!r.liter)o.push(r.fuel?'주유량이 비어 있습니다':'주유금액이 비어 있습니다');return o};
+const lack=ym=>{const o=[];for(let d=1;d<=len(ym);d++){const s=ym+'-'+p2(d);if(issues(s).length)o.push(d+'일')}return o};
+const keepTok=t=>{token=t;try{t?localStorage.setItem('car_token',t):localStorage.removeItem('car_token')}catch(e){}};
+async function api(fn,...args){const c=new AbortController,t=setTimeout(()=>c.abort(),45000);let r;try{const q=await fetch(API,{method:'POST',body:JSON.stringify({fn,token,args}),credentials:'omit',signal:c.signal});r=await q.json()}catch(e){throw{message:'연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요'}}finally{clearTimeout(t)}
+ if(r.error){if(r.code==='auth'){keepTok('');view={at:'login',tab:'log',date:today(),cal:false,edit:null};draw()}throw{message:r.error,code:r.code}}return r.data}
+async function save(ym,patch,msg){if(busy){toast('저장하는 중입니다. 잠시만 기다려 주세요');return false}busy=true;toast('저장하는 중입니다');const id=CAR.id;
+ try{const d=patch.days&&Object.keys(patch.days)[0];d?await api('saveDay',id,ym+'-'+d,patch.days[d]):await api('saveClose',id,ym,patch.close);if(id===CAR.id){const m=months[ym]??={};if(d){(m.days??={})[d]=patch.days[d];CAR.last=[CAR.last,ym+'-'+d].sort().at(-1)}else m.close={...m.close,...patch.close};if(!d&&!view.edit&&Date.now()>=quiet)draw()}toast(msg);return true}
+ catch(e){toast(e.message);return false}finally{busy=false}}
+async function openCar(id){CAR=TEAM.find(t=>t.id===id);if(!CAR.plate)return toast('차량번호를 등록한 뒤 쓸 수 있습니다');view={at:'car',tab:'log',date:today(),cal:false,edit:null,wait:true};months={};draw();try{const m=await api('car',id);if(CAR.id!==id)return;months=m;view.wait=false;draw()}catch(e){if(view.at==='car'){view.at='list';draw()}toast(e.message)}}
+async function home(){view.at='load';draw();try{const h=await api('home');ME=h.me;TEAM=h.team;view.at='list';draw()}catch(e){if(e.code==='pin'){view.at='pin';return draw()}if(token){$('app').innerHTML='<p style="margin-bottom:14px">'+esc(e.message)+'</p><button class="main" data-a="again">다시 연결</button>'}}}
+const pic=async id=>PIC[id]??='data:image/jpeg;base64,'+await api('getPhoto',id);
+const pics=()=>document.querySelectorAll('img[data-p]').forEach(async i=>{try{i.src=await pic(i.dataset.p);i.hidden=false}catch(e){toast('사진을 불러오지 못했습니다')}});
+const login=()=>`<h2>로그인</h2><p class="sub" style="margin-bottom:16px">한 번 로그인하면 이 휴대폰에서는 다시 묻지 않습니다.</p><form id="lf"><div class="f"><label for="ln">이름</label><input id="ln" autocomplete="username" required></div><div class="f"><label for="lp">비밀번호</label><input id="lp" type="password" inputmode="numeric" autocomplete="current-password" required></div><p class="note" id="lerr" aria-live="polite" hidden></p><div class="stack"><button class="main">들어가기</button></div></form>`;
+const pinForm=()=>`<h2>새 비밀번호</h2><p class="sub" style="margin-bottom:16px">앞으로 쓸 숫자 4자리를 정해 주세요.</p><form id="pf"><div class="f"><label for="p1">새 비밀번호</label><input id="p1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" required></div><div class="f"><label for="p2">한 번 더 입력</label><input id="p2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password" required></div><p class="note" id="lerr" aria-live="polite" hidden></p><div class="stack"><button class="main">정하기</button></div></form>`;
+function draw(){const C=view.at==='car';$('back').hidden=!C;$('ttl').textContent=C?`${CAR.name} ${CAR.title}`:'차량운행 통합시스템';$('stl').textContent=C?CAR.plate:'창업운영부 슈퍼바이저팀';const A=$('app');
+ if(view.at==='load')A.innerHTML='<p class="sub">불러오는 중입니다.</p>';else if(view.at==='login')A.innerHTML=login();else if(view.at==='pin')A.innerHTML=pinForm();else if(!C)A.innerHTML=list();else if(view.wait)A.innerHTML='<p class="sub">운행기록을 불러오는 중입니다.</p>';else{A.innerHTML=tabs()+(view.tab==='log'?log():close());pics()}}
+const list=()=>`<h2>팀원리스트</h2>`+TEAM.map(t=>`<button class="mem ${t.plate?'':'off'}" data-a="open" data-v="${esc(t.id)}"><b>${esc(t.name)} ${esc(t.title)}</b><small class="sub">${!t.plate?'차량번호 등록 전':t.last?`${+t.last.slice(5,7)}월 ${+t.last.slice(8)}일까지 입력`:'기록 없음'}</small></button>`).join('')+'<div class="foot"><button data-a="pin">비밀번호 변경</button><button data-a="out">로그아웃</button></div>';
+const tabs=()=>`<div class="tabs" role="tablist"><button role="tab" data-a="tab" data-v="log" aria-selected="${view.tab==='log'}">운행일지</button><button role="tab" data-a="tab" data-v="close" aria-selected="${view.tab==='close'}">차량마감</button></div>`;
+const label=s=>{const[,m,d]=parts(s);return`${m}월 ${d}일 (${DOW[dow(s)]})`},mlabel=ym=>{const[y,m]=parts(ym);return`${y}년 ${m}월`};
+function cal(){const ym=view.date.slice(0,7);let h=[...DOW].map(c=>`<span>${c}</span>`).join('')+'<i></i>'.repeat(dow(ym+'-01'));
+ for(let d=1;d<=len(ym);d++){const s=ym+'-'+p2(d);h+=`<button data-a="day" data-v="${s}" class="${has(rec(s))?'rec':''} ${s===view.date?'on':''}" aria-label="${label(s)}${has(rec(s))?' 기록 있음':''}"><span class="${{r:'sun',b:'sat'}[kind(s)]||''}" style="font-size:16px${kind(s)?'':';color:inherit'}">${d}</span></button>`}
+ return`<div class="nav"><button data-a="mon" data-v="-1" aria-label="이전 달">‹</button><button class="mid" data-a="cal">${mlabel(ym)}</button><button data-a="mon" data-v="1" aria-label="다음 달">›</button></div><div class="cal">${h}</div>`}
+function log(){const s=view.date,r=rec(s)||{},q=issues(s);if(view.edit)return form();
+ const row=(k,v)=>`<div><dt>${k}</dt><dd>${esc(v)||'-'}</dd></div>`,u=(v,t)=>v==null||v===''?'':num(v)+t,dist=r.before!=null&&r.after!=null?r.after-r.before:null;
+ return`<div class="nav"><button data-a="step" data-v="-1" aria-label="이전 날">‹</button><button class="mid" data-a="cal" aria-expanded="${view.cal}">${label(s)} ▾</button><button data-a="step" data-v="1" aria-label="다음 날">›</button></div>${view.cal?cal():''}${q.length?`<div class="note">${q.map(esc).join('<br>')}</div>`:''}<dl>${row('타사용자',r.other)+row('운행시간',r.time)+row('수행업무',r.work)+row('운행 전 km',num(r.before))+row('운행 후 km',num(r.after))+row('운행이용거리',u(dist,' km'))+row('주유량',u(r.liter,' L'))+row('주유금액',u(r.fuel,'원'))+row('정비현황',u(r.fix,'원'))+row('비고',r.note)}</dl>${can()?`<div class="two"><button class="main" data-a="edit">${has(r)?'수정':'직접 입력'}</button></div>`:''}`}
+function form(){const e=view.edit,f=(id,t,v,x='')=>`<div class="f"><label for="${id}">${t}</label><input id="${id}" value="${esc(v)}" ${x}></div>`,n='inputmode="numeric" autocomplete="off"';
+ return`<h2>${label(view.date)} 수정</h2><form id="fm" novalidate>${f('other','타사용자',e.other)}<div class="f"><span>운행시간</span><div class="two"><input id="t1" type="time" aria-label="출발 시각" value="${esc(e.t1)}"><input id="t2" type="time" aria-label="도착 시각" value="${esc(e.t2)}"></div><label class="ck"><input id="off" type="checkbox" ${e.off?'checked':''}>미운행</label></div>${f('work','수행업무',e.work)}<div class="chips" style="margin:-6px 0 14px">${WORKS.map(w=>`<button type="button" data-a="work" data-v="${w}">${w}</button>`).join('')}</div><div class="two">${f('before','운행 전 km',e.before,n)+f('after','운행 후 km',e.after,n)}</div><p style="margin-bottom:14px">운행이용거리 <b id="dist"></b></p><div class="two">${f('liter','주유량(L)',e.liter,'inputmode="decimal" autocomplete="off"')+f('fuel','주유금액(원)',e.fuel,n)}</div>${f('fix','정비현황(원)',e.fix,n)+f('note','비고 (방문 지역 등)',e.note,'placeholder="예: 강동구"')}<p class="note" id="err" aria-live="polite" hidden></p><div class="two"><button type="button" data-a="cancel">취소</button><button class="main">수정사항 저장</button></div></form>`}
+const clean=v=>{v=String(v??'').replace(/[^\d]/g,'');return v===''?null:Number(v)};
+const cleanL=v=>{const n=parseFloat(String(v??'').replace(/[^\d.]/g,''));return n>0?n:null};
+function dist(){const o=$('dist');if(!o)return;const a=clean($('before').value),b=clean($('after').value);o.textContent=a!=null&&b!=null?num(b-a)+' km':'-'}
+function begin(){const r=rec(view.date)||{},t=/^(\d\d:\d\d)\s*~\s*(\d\d:\d\d)$/.exec(r.time||'')||[];view.edit={other:r.other||'',t1:t[1]||'',t2:t[2]||'',off:r.time==='미운행',work:r.work||'',before:r.before??prevKm(view.date)??'',after:r.after??'',liter:r.liter??'',fuel:r.fuel??'',fix:r.fix??'',note:r.note||''}}
+const keep=()=>{if(view.edit&&$('fm'))for(const k of Object.keys(view.edit))view.edit[k]=k==='off'?$('off').checked:$(k).value};
+async function submit(){keep();const e=view.edit,b=clean(e.before),a=clean(e.after),err=t=>{$('err').textContent=t;$('err').hidden=false};
+ if(!e.off){if(!e.t1||!e.t2)return err('출발 시각과 도착 시각을 넣어 주세요.');if(!e.work.trim())return err('수행업무를 넣어 주세요.');if(b==null||a==null)return err('운행 전후 km를 넣어 주세요.');if(a<b)return err('운행 후 km가 운행 전 km보다 작습니다.')}
+ if(!clean(e.fuel)!==!cleanL(e.liter))return err('주유량과 주유금액을 함께 넣어 주세요.');
+ const d={other:e.other.trim(),time:e.off?'미운행':`${e.t1}~${e.t2}`,work:e.work.trim(),before:e.off?null:b,after:e.off?null:a,liter:cleanL(e.liter),fuel:clean(e.fuel),fix:clean(e.fix),note:e.note.trim(),src:'hand',at:Date.now()};
+ if(await save(view.date.slice(0,7),{days:{[view.date.slice(8)]:d}},'저장했습니다')){view.edit=null;draw()}}
+const lastKm=ym=>{for(let d=len(ym);d;d--){const r=rec(ym+'-'+p2(d));if(r?.after!=null)return r.after}return null};
+function close(){const ym=view.date.slice(0,7),c=doc(ym).close||{},days=lack(ym),ph=PH.filter(([k])=>!c.photos?.[k]).length,todo=[days.length&&`빠지거나 맞지 않는 기록: ${days.join(', ')}`,ph&&`올리지 않은 사진: ${ph}장`].filter(Boolean);
+ return`<div class="nav"><button data-a="mon" data-v="-1" aria-label="이전 달">‹</button><button class="mid" data-a="tab" data-v="log">${mlabel(ym)}</button><button data-a="mon" data-v="1" aria-label="다음 달">›</button></div>${todo.length?`<div class="note">${todo.join('<br>')}</div>`:''}<h2>차량사진</h2><div class="ph">${PH.map(([k,t])=>{const id=c.photos?.[k];return`<label class="${id?'has':''}">${id?`<img data-p="${esc(id)}" ${PIC[id]?`src="${PIC[id]}"`:'hidden'} alt="${t}">`:''}<b>${t}${id?'':'<br><span class="sub" style="font-weight:400">사진 올리기</span>'}</b><input type="file" accept="image/*" ${can()?'':'disabled'} data-ph="${k}" aria-label="${t} 사진"></label>`}).join('')}</div><dl><div><dt>현재 km</dt><dd>${lastKm(ym)!=null?num(lastKm(ym))+' km':'-'}</dd></div></dl><form id="cf"><fieldset ${can()?'':'disabled'} style="border:0;padding:0;margin:0"><div class="f"><label for="cdate">작성일</label><input id="cdate" type="date" value="${esc(c.date||ym+'-'+p2(len(ym)))}"></div><div class="f"><label for="cfix">차량정비내역</label><input id="cfix" value="${esc(c.fix??'없음')}"></div><div class="f"><label for="cetc">기타사항</label><input id="cetc" value="${esc(c.etc??'없음')}"></div></fieldset></form><div class="stack"><button class="main" data-a="pdf" data-v="both">두 장 모두 출력본 보기</button><div class="two"><button data-a="pdf" data-v="log">운행일지만</button><button data-a="pdf" data-v="car">차량사진만</button></div></div>`}
+const loadImg=src=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=src});
+async function photo(k,file){const ym=view.date.slice(0,7),car=CAR.id;toast('사진을 올리는 중입니다');const u=URL.createObjectURL(file);
+ try{let i;try{i=await loadImg(u)}catch(e){throw{message:'사진을 읽지 못했습니다. 다른 사진으로 다시 시도해 주세요'}}const z=Math.min(1,1800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*z;c.height=i.height*z;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.86),id=await api('photo',car,ym,k,d.split(',')[1]);PIC[id]=d;
+  if(car===CAR.id){const m=months[ym]??={};m.close??={};m.close.photos={...m.close.photos,[k]:id};if(view.at==='car'&&view.tab==='close')draw()}toast(c.height>c.width?'등록했습니다. 가로로 찍은 사진이 양식에 더 잘 맞습니다':'사진을 등록했습니다')}catch(e){toast(e.message)}finally{URL.revokeObjectURL(u)}}
+
+/* 출력 양식: 단위 mm, A4 가로 */
+const FF='"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif',K=300/25.4;
+function sheet(){const c=document.createElement('canvas');c.width=Math.round(297*K);c.height=Math.round(210*K);const x=c.getContext('2d');x.scale(K,K);x.fillStyle='#fff';x.fillRect(0,0,297,210);
+ const line=(x1,y1,x2,y2,w)=>{x.lineWidth=w;x.strokeStyle='#000';x.lineCap='square';x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke()};
+ const text=(s,cx,cy,pt,o={})=>{s=String(s??'');if(!s)return;let z=pt*.3528;x.fillStyle=o.color||'#000';x.textAlign=o.left?'left':'center';x.textBaseline='middle';const set=()=>x.font=`${o.b?700:400} ${z}px ${FF}`;set();if(o.max){const w=x.measureText(s).width;if(w>o.max){z*=o.max/w;set()}}x.fillText(s,cx,cy+z*.04)};
+ const box=(X,Y,W,H,w=.15)=>{line(X,Y,X+W,Y,w);line(X,Y+H,X+W,Y+H,w);line(X,Y,X,Y+H,w);line(X+W,Y,X+W,Y+H,w)};
+ return{c,x,line,text,box}}
+function logSheet(ym){const g=sheet(),{x,text,box,line}=g,[y,m]=parts(ym),n=len(ym),W=[12.625,10.25,12.625,18.875,14.125,7.625,7.625,14.125,13,12.625,13.625,13.625,13.625],tw=W.reduce((a,b)=>a+b),X=[18];W.forEach(w=>X.push(X.at(-1)+w/tw*259));
+ const Z=.73,u=16.5*.3528*Z,Y0=19,Y1=Y0+u,Y2=Y1+50.1*.3528*Z,fs=10*Z,cell=(a,b,Y,H,s,o={})=>{if(o.fill){x.fillStyle=o.fill;x.fillRect(X[a],Y,X[b]-X[a],H)}box(X[a],Y,X[b]-X[a],H);(Array.isArray(s)?s:[s]).forEach((t,i,all)=>text(t,(X[a]+X[b])/2,Y+H*(all.length>1?(.27+i*.46):.5),o.pt||fs,{b:o.b,max:X[b]-X[a]-1.2}))};
+ cell(0,9,Y0,Y2-Y0,`${y}년 ${m}월 자동차운행일지 ( ${CAR.name} / ${CAR.plate} )`,{pt:15*Z});cell(9,10,Y0,Y2-Y0,'결재');['팀장','본부장','대표이사'].forEach((t,i)=>{cell(10+i,11+i,Y0,u,t,{pt:9*Z});cell(10+i,11+i,Y1,Y2-Y1,'')});
+ let Y=Y2;cell(0,4,Y,u,'소 속 (사용자)',{b:1,fill:'#d6d6d6'});cell(4,13,Y,u,'운 행 상 세 정 보',{b:1,fill:'#d6d6d6'});Y+=u;
+ [[0,1,'운행일자'],[1,2,'타사용자'],[2,3,'운행시간'],[3,4,'수행업무'],[4,5,['운행 전','계기판 거리(km)']],[7,8,['운행 후','계기판 거리(km)']],[8,9,'주유현황(원)'],[9,10,'정비현황(원)'],[10,13,'비고']].forEach(([a,b,t])=>cell(a,b,Y,2*u,t));cell(5,7,Y,u,'운행이용거리(km)');cell(5,6,Y+u,u,'업무');cell(6,7,Y+u,u,'기타');Y+=2*u;
+ let first=null,last=null,wk=0,et=0,fu=0,fx=0,L=0;
+ for(let d=1;d<=n;d++,Y+=u){const s=ym+'-'+p2(d),r=rec(s)||{},f={r:'#f2dcdb',b:'#dce6f1'}[kind(s)],D=r.before!=null&&r.after!=null?r.after-r.before:null;if(r.before!=null&&first==null)first=r.before;if(r.after!=null)last=r.after;wk+=D||0;et+=r.etc||0;fu+=r.fuel||0;fx+=r.fix||0;L+=r.liter||0;
+  [`${m}월 ${d}일`,r.other,r.time,r.work,num(r.before),D?num(D):'',num(r.etc),num(r.after),num(r.fuel),num(r.fix)].forEach((t,i)=>cell(i,i+1,Y,u,t,{fill:f}));cell(10,13,Y,u,noteOut(r),{fill:f})}
+ const T=17.45*.3528*Z,o={b:1};cell(0,1,Y,2*T,'합     계',o);cell(1,4,Y,2*T,'');cell(4,5,Y,2*T,num(first),o);cell(5,6,Y,T,num(wk),o);cell(6,7,Y,T,et?num(et):'',o);cell(5,7,Y+T,T,first!=null&&last!=null?num(last-first):'',o);cell(7,8,Y,2*T,num(last),o);cell(8,9,Y,2*T,num(fu),o);cell(9,10,Y,2*T,num(fx),o);cell(10,13,Y,2*T,`총 합계 : ${+L.toFixed(2)}L`,o);
+ const R=X.at(-1),B=Y+2*T;box(18,Y0,R-18,B-Y0,.45);line(18,Y2,R,Y2,.45);line(18,Y,R,Y,.45);return g.c}
+async function carSheet(ym){const g=sheet(),{x,text,box,line}=g,c=doc(ym).close||{},l=23.7,t=14,C=[31.2,31.2,31.2,31.2,18.6,12.6,30.2,32.2,31.2],X=[l];C.forEach(w=>X.push(X.at(-1)+w));
+ const cell=(a,b,Y,H,s,o={})=>{box(X[a],Y,X[b]-X[a],H);text(s,o.left?X[a]+2:(X[a]+X[b])/2,Y+H/2,o.pt||11,{b:o.b,left:o.left,max:X[b]-X[a]-(o.left?4:1.5)})};
+ cell(0,5,t,19,'차량관리현황',{pt:20,b:1});cell(5,6,t,19,'결재',{pt:10});['팀장','본부장','대표이사'].forEach((s,i)=>{cell(6+i,7+i,t,6.7,s,{pt:10});cell(6+i,7+i,t+6.7,12.3,'')});
+ const a=t+19,b=a+8.9,p=b+30.2,h=60.9,km=lastKm(ym);cell(0,1,a,8.9,'부서명',{b:1});cell(1,2,a,8.9,CAR.dept);cell(2,3,a,8.9,'차량담당자',{b:1});cell(3,4,a,8.9,CAR.name+' '+CAR.title);cell(4,6,a,8.9,'현재(KM)',{b:1});cell(6,7,a,8.9,km!=null?num(km)+' km':'');cell(7,8,a,8.9,'작성일',{b:1});cell(8,9,a,8.9,c.date||ym+'-'+p2(len(ym)));
+ cell(0,1,b,30.2,'차량정비내역',{b:1});cell(1,4,b,30.2,'- '+(c.fix??'없음'),{left:1});cell(4,6,b,30.2,'기타사항',{b:1});cell(6,9,b,30.2,'- '+(c.etc??'없음'),{left:1});
+ for(const[i,[k,n]]of PH.entries()){const X0=l+(i%2)*124.8,Y0=p+(i>>1)*h,id=c.photos?.[k];if(id)x.drawImage(await loadImg(await pic(id)),X0,Y0,124.8,h);box(X0,Y0,124.8,h);text(n.slice(0,2),X0+4,Y0+h-13.5+3,10,{b:1,left:1,color:'#f00'})}
+ box(l,t,249.6,179.9,.4);return g.c}
+async function makePdf(cs){const enc=new TextEncoder,out=[],off=[];let n=0;const put=v=>{const b=typeof v==='string'?enc.encode(v):v;out.push(b);n+=b.length},obj=(i,f)=>{off[i]=n;put(i+' 0 obj\n');f();put('\nendobj\n')};
+ put('%PDF-1.4\n');obj(1,()=>put('<</Type/Catalog/Pages 2 0 R/ViewerPreferences<</Duplex/Simplex>>>>'));obj(2,()=>put(`<</Type/Pages/Count ${cs.length}/Kids[${cs.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+ for(const[i,c]of cs.entries()){const a=3+i*3,j=new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.93))).arrayBuffer()),s='q 841.89 0 0 595.28 0 0 cm /I Do Q';obj(a,()=>put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`));obj(a+1,()=>{put(`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>stream\n`);put(j);put('\nendstream')});obj(a+2,()=>put(`<</Length ${s.length}>>stream\n${s}\nendstream`))}
+ const x=n,N=off.length;put(`xref\n0 ${N}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(out,{type:'application/pdf'})}
+/* 엑셀: 원본과 같은 C~O열, 1~38행 배치. 라이브러리는 처음 저장할 때만 불러온다 */
+let xl;const excel=()=>xl??=new Promise((y,n)=>{const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';e.onload=()=>y(window.ExcelJS);e.onerror=()=>{xl=null;n(new Error('exceljs'))};document.head.append(e)});
+const XF='맑은 고딕';
+function book(E,name,area){const b=new E.Workbook,w=b.addWorksheet(name,{views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,horizontalCentered:true,printArea:area,margins:{left:.55,right:.55,top:.6,bottom:.6,header:.3,footer:.3}}});
+ const put=(r,v,o={})=>{const[a,z=a]=r.split(':');if(z!==a)w.mergeCells(r);const p=w.getCell(a),q=w.getCell(z);for(let i=p.row;i<=q.row;i++)for(let j=p.col;j<=q.col;j++){const c=w.getCell(i,j),t={style:'thin'};c.border={left:t,right:t,top:t,bottom:t};if(o.fill)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:o.fill}}}
+  p.value=v===''||v==null?null:v;p.font={name:XF,size:o.pt||10,bold:!!o.b};p.alignment={horizontal:o.left?'left':'center',vertical:'middle',wrapText:!!o.wrap,shrinkToFit:!!o.fit,indent:o.left?1:0};if(o.n)p.numFmt='#,##0'};
+ const frame=(r1,c1,r2,c2)=>{const m={style:'medium'};for(let i=r1;i<=r2;i++)for(let j=c1;j<=c2;j++)if(i===r1||i===r2||j===c1||j===c2){const c=w.getCell(i,j),d={...c.border};if(i===r1)d.top=m;if(i===r2)d.bottom=m;if(j===c1)d.left=m;if(j===c2)d.right=m;c.border=d}};return{b,w,put,frame}}
+async function logBook(ym){const E=await excel(),[y,m]=parts(ym),n=len(ym),T=6+n,Z=T-1,{b,w,put,frame}=book(E,m+'월',`C1:O${T+1}`);
+ [2,2,12.625,10.25,12.625,18.875,14.125,7.625,7.625,14.125,13,12.625,13.625,13.625,13.625].forEach((v,i)=>w.getColumn(i+1).width=v*8/7);for(let i=1;i<=T+1;i++)w.getRow(i).height=i===2?50.1:i>=T?17.45:16.5;
+ put('C1:K2',`${y}년 ${m}월 자동차운행일지 ( ${CAR.name} / ${CAR.plate} )`,{pt:15});put('L1:L2','결재');['팀장','본부장','대표이사'].forEach((t,i)=>{const c='MNO'[i];put(c+1,t,{pt:9});put(c+2,'')});
+ put('C3:F3','소 속 (사용자)',{b:1,fill:'FFD6D6D6'});put('G3:O3','운 행 상 세 정 보',{b:1,fill:'FFD6D6D6'});[['C4:C5','운행일자'],['D4:D5','타사용자'],['E4:E5','운행시간'],['F4:F5','수행업무'],['G4:G5','운행 전\n계기판 거리(km)'],['H4:I4','운행이용거리(km)'],['H5','업무'],['I5','기타'],['J4:J5','운행 후\n계기판 거리(km)'],['K4:K5','주유현황(원)'],['L4:L5','정비현황(원)'],['M4:O5','비고']].forEach(([a,t])=>put(a,t,{wrap:1}));
+ let first=null,last=null,L=0;const S={h:0,i:0,k:0,l:0};
+ for(let d=1;d<=n;d++){const s=ym+'-'+p2(d),r=rec(s)||{},i=5+d,D=r.before!=null&&r.after!=null?r.after-r.before:0,o={n:1,fit:1,fill:{r:'FFF2DCDB',b:'FFDCE6F1'}[kind(s)]};if(r.before!=null)first??=r.before;if(r.after!=null)last=r.after;S.h+=D;S.i+=r.etc||0;S.k+=r.fuel||0;S.l+=r.fix||0;L+=r.liter||0;
+  [['C',`${m}월 ${d}일`],['D',r.other],['E',r.time],['F',r.work],['G',r.before],['H',{formula:`IF(J${i}-G${i}=0,"",J${i}-G${i})`,result:D||''}],['I',r.etc],['J',r.after],['K',r.fuel],['L',r.fix]].forEach(([c,v])=>put(c+i,v,o));put(`M${i}:O${i}`,noteOut(r),o)}
+ const o={b:1,n:1},sum=(c,v)=>({formula:`SUM(${c}6:${c}${Z})`,result:v});put(`C${T}:C${T+1}`,'합     계',o);put(`D${T}:F${T+1}`,'');put(`G${T}:G${T+1}`,first,o);put('H'+T,sum('H',S.h),o);put('I'+T,S.i?sum('I',S.i):'',o);put(`H${T+1}:I${T+1}`,{formula:`J${T}-G${T}`,result:(last||0)-(first||0)},o);put(`J${T}:J${T+1}`,last,o);put(`K${T}:K${T+1}`,sum('K',S.k),o);put(`L${T}:L${T+1}`,sum('L',S.l),o);put(`M${T}:O${T+1}`,`총 합계 : ${+L.toFixed(2)}L`,o);
+ frame(1,3,2,15);frame(3,3,Z,15);frame(T,3,T+1,15);return b}
+async function carBook(ym,cv){const E=await excel(),{b,w,put,frame}=book(E,'차량사진','A1:I6'),c=doc(ym).close||{},km=lastKm(ym);
+ [31.2,31.2,31.2,31.2,18.6,12.6,30.2,32.2,31.2].forEach((v,i)=>w.getColumn(i+1).width=v*3.7795/7);[6.7,12.3,8.9,30.2,60.9,60.9].forEach((v,i)=>w.getRow(i+1).height=v*2.8346);
+ put('A1:E2','차량관리현황',{pt:20,b:1});put('F1:F2','결재');['팀장','본부장','대표이사'].forEach((t,i)=>{put('GHI'[i]+1,t);put('GHI'[i]+2,'')});[['A3','부서명',1],['B3',CAR.dept],['C3','차량담당자',1],['D3',CAR.name+' '+CAR.title],['E3:F3','현재(KM)',1],['G3',km!=null?num(km)+' km':''],['H3','작성일',1],['I3',c.date||ym+'-'+p2(len(ym))]].forEach(([a,t,z])=>put(a,t,{b:z,pt:11}));
+ put('A4','차량정비내역',{b:1,pt:11});put('B4:D4','- '+(c.fix??'없음'),{pt:11,left:1,wrap:1});put('E4:F4','기타사항',{b:1,pt:11});put('G4:I4','- '+(c.etc??'없음'),{pt:11,left:1,wrap:1});
+ for(const[i,r]of['A5:D5','E5:I5','A6:D6','E6:I6'].entries()){put(r,'');if(!c.photos?.[PH[i][0]])continue;const z=document.createElement('canvas');z.width=1470;z.height=716;z.getContext('2d').drawImage(cv,(23.7+(i%2)*124.8+.25)*K,(72.1+(i>>1)*60.9+.25)*K,124.3*K,60.4*K,0,0,1470,716);w.addImage(b.addImage({base64:z.toDataURL('image/jpeg',.88),extension:'jpeg'}),r)}
+ frame(1,1,6,9);return b}
+async function preview(w){const ym=view.date.slice(0,7),b=document.querySelectorAll('[data-a=pdf]');b.forEach(e=>e.disabled=true);toast('출력본을 만드는 중입니다');
+ try{const all='차량관리현황자동차운행일지결재팀장본부장대표이사소속사용자상세정보계기판거리업무기타주유정비비고합계총년월일전면후측부서명창업운영담당현재작성내역사항없음0123456789:~/().,-LkmKM '+JSON.stringify([CAR,doc(ym).days]);await Promise.race([Promise.all([400,700].map(v=>document.fonts.load(`${v} 40px "Noto Sans KR"`,all))),new Promise(r=>setTimeout(r,6000))]).catch(()=>{});
+  const cs=[];if(w!=='car')cs.push(['차량운행일지',logSheet(ym)]);if(w!=='log')cs.push(['차량사진',await carSheet(ym)]);const[y,m]=parts(ym);
+  // 양면·모아찍기 설정에서도 한 장에 합쳐지지 않도록 양식마다 1쪽짜리 PDF를 따로 만든다
+  pdf=[];for(const[t,c]of cs)pdf.push({pdf:await makePdf([c]),name:`${y}년_${m}월_${t}_${tail()}`,book:()=>t==='차량사진'?carBook(ym,c):logBook(ym)});
+  $('pages').innerHTML=cs.map(([t,c],i)=>`<section><h2>${t}</h2>${`<div class="two sh"><button class="main" data-i="${i}" data-k="pdf">PDF 저장</button><button data-i="${i}" data-k="xlsx">엑셀 저장</button></div>`}<img src="${c.toDataURL('image/jpeg',.85)}" alt="${t} 출력본"></section>`).join('');$('toast').hidden=true;$('pv').showModal();$('pv').scrollTop=0}catch(e){console.error(e);toast('출력본을 만들지 못했습니다. 다시 시도해 주세요')}finally{b.forEach(e=>e.disabled=false)}}
+async function give(name,blob){const f=new File([blob],name,{type:blob.type||'application/octet-stream'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')throw{code:'declined'}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('pvx').onclick=()=>$('pv').close();
+$('pages').onclick=async ev=>{const b=ev.target.closest('[data-i]');if(!b)return;const f=pdf[b.dataset.i],k=b.dataset.k;b.disabled=true;let made=false;try{let data=f.pdf;if(k==='xlsx'){b.textContent='만드는 중';data=new Blob([await(await f.book()).xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}made=true;await give(f.name+'.'+k,data);b.textContent='저장했습니다'}catch(e){b.textContent=k==='pdf'?'PDF 저장':'엑셀 저장';$('pv').close();toast(!made?'엑셀 파일을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요':e.code==='declined'?'저장을 취소했습니다':'저장하지 못했습니다. 다시 시도해 주세요')}finally{b.disabled=false}};
+$('back').onclick=()=>{if(view.edit)return toast('수정사항을 저장하거나 취소해 주세요');view.at='list';draw()};
+$('app').addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+ if(view.edit&&a==='tab')return toast('수정사항을 저장하거나 취소해 주세요');
+ if(a==='again')return home();if(a==='out'){api('logout').catch(()=>{});keepTok('');view.at='login';return draw()}if(a==='pin'){view.at='pin';return draw()}if(a==='pdf')return preview(v);if(a==='work'){$('work').value=v;return}
+ if(a==='open')return openCar(v);
+ if(a==='tab')view.tab=v;if(a==='step'){const n=shift(view.date,+v);if(n<MIN)return toast('2026년 11월부터 볼 수 있습니다');view.date=n}if(a==='cal')view.cal=!view.cal;if(a==='day'){view.date=v;view.cal=false}
+ if(a==='mon'){const[y,m]=parts(view.date),d=new Date(y,m-1+ +v,1);if(iso(d)<MIN)return toast('2026년 11월부터 볼 수 있습니다');view.date=iso(d)}
+ if(a==='edit')begin();if(a==='cancel')view.edit=null;
+ draw();if(a==='edit')dist()});
+$('app').addEventListener('input',e=>{if(e.target.closest('#fm')){dist();keep();$('err').hidden=true}});
+$('app').addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='fm')submit();if(e.target.id==='lf'||e.target.id==='pf')enter(e.target)});
+$('app').addEventListener('change',e=>{const k=e.target.dataset.ph;if(k&&e.target.files[0])return photo(k,e.target.files[0]);const m={cdate:'date',cfix:'fix',cetc:'etc'}[e.target.id];if(m)quiet=Date.now()+1500,save(view.date.slice(0,7),{close:{[m]:e.target.value.trim()||(m==='date'?'':'없음')}},'저장했습니다')});
+async function enter(f){const b=f.querySelector('button'),err=t=>{$('lerr').textContent=t;$('lerr').hidden=false};if(f.id==='pf'&&$('p1').value!==$('p2').value)return err('두 번호가 서로 다릅니다.');b.disabled=true;b.textContent='확인하는 중';
+ try{if(f.id==='lf'){const r=await api('login',$('ln').value,$('lp').value);keepTok(r.token);if(r.temp){view.at='pin';return draw()}}else{const r=await api('setPin',$('p1').value);keepTok(r.token);toast('비밀번호를 정했습니다')}home()}catch(e){if($('lerr')){err(e.message);b.disabled=false;b.textContent=f.id==='lf'?'들어가기':'정하기'}}}
+try{token=localStorage.getItem('car_token')||''}catch(e){}if(token)home();else{view.at='login';draw()}
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
