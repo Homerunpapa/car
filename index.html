@@ -45,7 +45,7 @@ const API='https://script.google.com/macros/s/AKfycbzT9-ClunuIXd1rzQ32g_wEszTzDa
 let CAR={},ME={},TEAM=[],token='';
 // 출력 양식에서 주말 외에 색을 넣는 날. r=공휴일(빨강), b=파랑
 const HOL={'2026-01-01':'r','2026-02-16':'r','2026-02-17':'r','2026-02-18':'r','2026-03-02':'r','2026-05-05':'r','2026-05-25':'r','2026-08-17':'r','2026-09-23':'b','2026-09-24':'r','2026-09-25':'r','2026-10-05':'r','2026-10-09':'r','2026-12-25':'r','2027-01-01':'r'};
-const MIN='2026-11-01',WORKS=['출근 / 퇴근','지점방문','기타방문','지점방문 / 기타방문'],PH=[['front','전면'],['rear','후면'],['side1','측면 1'],['side2','측면 2']],DOW='일월화수목금토';
+const MIN='2026-11-01',WORKS=['출근 / 퇴근','출근','퇴근','지점방문','기타방문','지점방문 / 기타방문'],PH=[['front','전면'],['rear','후면'],['side1','측면 1'],['side2','측면 2']],DOW='일월화수목금토';
 const p2=n=>String(n).padStart(2,'0'),ds=(y,m,d)=>`${y}-${p2(m)}-${p2(d)}`,iso=d=>ds(d.getFullYear(),d.getMonth()+1,d.getDate()),today=()=>iso(new Date());
 const parts=s=>s.split('-').map(Number),dow=s=>{const[y,m,d]=parts(s);return new Date(y,m-1,d).getDay()},len=ym=>{const[y,m]=parts(ym);return new Date(y,m,0).getDate()},shift=(s,n)=>{const[y,m,d]=parts(s);return iso(new Date(y,m-1,d+n))};
 const kind=s=>HOL[s]||(dow(s)===0?'r':dow(s)===6?'b':'');
@@ -56,7 +56,7 @@ const LT=/(\d+(?:\.\d+)?)\s*L(?![a-z])/i,norm=r=>{const q=r.liter==null&&LT.exec
 const noteOut=r=>[r.note,r.liter!=null&&r.liter+'L'].filter(Boolean).join(' / ');
 const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,4000)};
 const prevKm=s=>{const all=Object.keys(months).sort().reverse();for(const ym of all){if(ym>s.slice(0,7))continue;for(let d=len(ym);d;d--){const k=ym+'-'+p2(d);if(k<s&&rec(k)?.after!=null)return rec(k).after}}return null};
-const issues=s=>{const r=rec(s),o=[];if(!has(r)){if(!kind(s)&&s<today())o.push('기록이 없습니다');return o}
+const issues=s=>{const r=rec(s),o=[];if(!has(r))return o; // 기록이 없는 날은 연차로 본다
  if(r.time==='미운행')return o;const p=prevKm(s);
  if(!r.time)o.push('운행시간이 비어 있습니다');if(!r.work)o.push('수행업무가 비어 있습니다');
  if(r.before==null||r.after==null)o.push('계기판 km가 비어 있습니다');else if(r.after<r.before)o.push('운행 후 km가 운행 전보다 작습니다');
@@ -99,7 +99,7 @@ async function submit(){keep();const e=view.edit,b=clean(e.before),a=clean(e.aft
  const d={other:e.other.trim(),time:e.off?'미운행':`${e.t1}~${e.t2}`,work:e.work.trim(),before:e.off?null:b,after:e.off?null:a,liter:cleanL(e.liter),fuel:clean(e.fuel),fix:clean(e.fix),note:e.note.trim(),src:'hand',at:Date.now()};
  if(await save(view.date.slice(0,7),{days:{[view.date.slice(8)]:d}},'저장했습니다')){view.edit=null;draw()}}
 const lastKm=ym=>{for(let d=len(ym);d;d--){const r=rec(ym+'-'+p2(d));if(r?.after!=null)return r.after}return null};
-function close(){const ym=view.date.slice(0,7),c=doc(ym).close||{},days=lack(ym),ph=PH.filter(([k])=>!c.photos?.[k]).length,todo=[days.length&&`빠지거나 맞지 않는 기록: ${days.join(', ')}`,ph&&`올리지 않은 사진: ${ph}장`].filter(Boolean);
+function close(){const ym=view.date.slice(0,7),c=doc(ym).close||{},days=lack(ym),ph=PH.filter(([k])=>!c.photos?.[k]).length,todo=[days.length&&`확인할 기록: ${days.join(', ')}`,ph&&`올리지 않은 사진: ${ph}장`].filter(Boolean);
  return`<div class="nav"><button data-a="mon" data-v="-1" aria-label="이전 달">‹</button><button class="mid" data-a="tab" data-v="log">${mlabel(ym)}</button><button data-a="mon" data-v="1" aria-label="다음 달">›</button></div>${todo.length?`<div class="note">${todo.join('<br>')}</div>`:''}<h2>차량사진</h2><div class="ph">${PH.map(([k,t])=>{const id=c.photos?.[k];return`<label class="${id?'has':''}">${id?`<img data-p="${esc(id)}" ${PIC[id]?`src="${PIC[id]}"`:'hidden'} alt="${t}">`:''}<b>${t}${id?'':'<br><span class="sub" style="font-weight:400">사진 올리기</span>'}</b><input type="file" accept="image/*" ${can()?'':'disabled'} data-ph="${k}" aria-label="${t} 사진"></label>`}).join('')}</div><dl><div><dt>현재 km</dt><dd>${lastKm(ym)!=null?num(lastKm(ym))+' km':'-'}</dd></div></dl><form id="cf"><fieldset ${can()?'':'disabled'} style="border:0;padding:0;margin:0"><div class="f"><label for="cdate">작성일</label><input id="cdate" type="date" value="${esc(c.date||ym+'-'+p2(len(ym)))}"></div><div class="f"><label for="cfix">차량정비내역</label><input id="cfix" value="${esc(c.fix??'없음')}"></div><div class="f"><label for="cetc">기타사항</label><input id="cetc" value="${esc(c.etc??'없음')}"></div></fieldset></form><div class="stack"><button class="main" data-a="pdf" data-v="both">두 장 모두 출력본 보기</button><div class="two"><button data-a="pdf" data-v="log">운행일지만</button><button data-a="pdf" data-v="car">차량사진만</button></div></div>`}
 const loadImg=src=>new Promise((y,n)=>{const i=new Image;i.onload=()=>y(i);i.onerror=n;i.src=src});
 async function photo(k,file){const ym=view.date.slice(0,7),car=CAR.id;toast('사진을 올리는 중입니다');const u=URL.createObjectURL(file);
